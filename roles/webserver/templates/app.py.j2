@@ -1,17 +1,19 @@
-import os
 import socket
 import redis
 from flask import Flask, jsonify, render_template_string
 
 app = Flask(__name__)
 
-REDIS_HOST = "{{ redis_host }}"
-REDIS_PORT = {{ redis_port }}
-REDIS_PASSWORD = "{{ redis_password }}"
-REDIS_COUNTER_KEY = "{{ redis_counter_key }}"
+REDIS_HOST = {{ redis_host | tojson }}
+REDIS_PORT = {{ redis_port | int }}
+REDIS_PASSWORD = {{ redis_password | tojson }}
+REDIS_COUNTER_KEY = {{ redis_counter_key | tojson }}
 
-APP_TITLE = "{{ app_title }}"
-APP_MESSAGE = "{{ app_message }}"
+APP_TITLE = {{ app_title | tojson }}
+APP_MESSAGE = {{ app_message | tojson }}
+APP_COUNTER_LABEL = {{ app_counter_label | tojson }}
+APP_FOOTER_PREFIX = {{ app_footer_prefix | tojson }}
+APP_FOOTER_SUFFIX = {{ app_footer_suffix | tojson }}
 
 redis_client = redis.Redis(
     host=REDIS_HOST,
@@ -90,10 +92,10 @@ HTML_TEMPLATE = """{% raw %}
     <h1>{{ title }}</h1>
     <p class="message">{{ message }}</p>
     <div class="counter-box">
-      <div class="counter-label">Live Redis Visitor Counter</div>
+      <div class="counter-label">{{ counter_label }}</div>
       <div class="counter-value">{{ count }}</div>
     </div>
-    <div class="meta">Served by {{ hostname }} via Nginx &rarr; Gunicorn &rarr; Flask &rarr; Redis</div>
+    <div class="meta">{{ footer_prefix }} {{ hostname }} {{ footer_suffix }}</div>
   </div>
 </body>
 </html>
@@ -107,6 +109,9 @@ def index():
         HTML_TEMPLATE,
         title=APP_TITLE,
         message=APP_MESSAGE,
+        counter_label=APP_COUNTER_LABEL,
+        footer_prefix=APP_FOOTER_PREFIX,
+        footer_suffix=APP_FOOTER_SUFFIX,
         count=visits,
         hostname=socket.gethostname(),
     )
@@ -119,4 +124,4 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(host="{{ flask_bind_host }}", port={{ flask_port }})
+    app.run(host={{ flask_bind_host | tojson }}, port={{ flask_port | int }})

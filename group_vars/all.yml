@@ -30,6 +30,9 @@ gunicorn_workers: 2
 # Web UI text (parameterized, no hardcoded strings)
 app_title: "FlaskSible – Live Visitor Counter"
 app_message: "Provisioned and deployed automatically with Ansible (Nginx + Flask/Gunicorn + Redis)."
+app_counter_label: "Live Redis Visitor Counter"
+app_footer_prefix: "Served by"
+app_footer_suffix: "via Nginx -> Gunicorn -> Flask -> Redis"
 
 # Nginx reverse proxy settings
 nginx_port: 80

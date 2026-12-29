@@ -22,4 +22,4 @@ rdbchecksum yes
 dbfilename dump.rdb
 dir /var/lib/redis
 
-requirepass {{ redis_password }}
+requirepass {{ redis_password | tojson }}
