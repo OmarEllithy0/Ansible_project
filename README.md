@@ -84,6 +84,9 @@ FlaskSible/
 
 ## Live Verification Screenshots
 
+### Ansible Idempotency Check (`changed=0`, `failed=0`)
+![Ansible Playbook Idempotency Check](screenshots/idempotency-check.png)
+
 ### Before Refresh (Visitor Counter = 8)
 ![Live Redis Visitor Counter - Before Refresh](screenshots/visitor-counter-before-refresh.jpg)
 
