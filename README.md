@@ -79,3 +79,13 @@ FlaskSible/
 6. **Verify Live Application:**
    - Open `http://<webserver-ip>/` in your browser and refresh to watch the Redis visitor counter increment.
    - Health endpoint: `http://<webserver-ip>/health`
+
+---
+
+## Live Verification Screenshots
+
+### Before Refresh (Visitor Counter = 8)
+![Live Redis Visitor Counter - Before Refresh](screenshots/visitor-counter-before-refresh.jpg)
+
+### After Refresh (Visitor Counter = 9)
+![Live Redis Visitor Counter - After Refresh](screenshots/visitor-counter-after-refresh.jpg)
