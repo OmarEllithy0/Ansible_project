@@ -1,0 +1,16 @@
+---
+- name: Restart Flask App
+  ansible.builtin.systemd:
+    name: "{{ app_service_name }}"
+    state: restarted
+
+- name: Reload systemd and restart Flask App
+  ansible.builtin.systemd:
+    name: "{{ app_service_name }}"
+    daemon_reload: true
+    state: restarted
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

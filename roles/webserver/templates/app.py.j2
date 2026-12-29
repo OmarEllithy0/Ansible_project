@@ -1,0 +1,122 @@
+import os
+import socket
+import redis
+from flask import Flask, jsonify, render_template_string
+
+app = Flask(__name__)
+
+REDIS_HOST = "{{ redis_host }}"
+REDIS_PORT = {{ redis_port }}
+REDIS_PASSWORD = "{{ redis_password }}"
+REDIS_COUNTER_KEY = "{{ redis_counter_key }}"
+
+APP_TITLE = "{{ app_title }}"
+APP_MESSAGE = "{{ app_message }}"
+
+redis_client = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    password=REDIS_PASSWORD,
+    decode_responses=True,
+    socket_connect_timeout=5,
+)
+
+HTML_TEMPLATE = """{% raw %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 40px 36px;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      font-size: 1.9rem;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+    p.message {
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .counter-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .counter-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .counter-value {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #22c55e;
+    }
+    .meta {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{ title }}</h1>
+    <p class="message">{{ message }}</p>
+    <div class="counter-box">
+      <div class="counter-label">Live Redis Visitor Counter</div>
+      <div class="counter-value">{{ count }}</div>
+    </div>
+    <div class="meta">Served by {{ hostname }} via Nginx &rarr; Gunicorn &rarr; Flask &rarr; Redis</div>
+  </div>
+</body>
+</html>
+{% endraw %}"""
+
+
+@app.route("/")
+def index():
+    visits = redis_client.incr(REDIS_COUNTER_KEY)
+    return render_template_string(
+        HTML_TEMPLATE,
+        title=APP_TITLE,
+        message=APP_MESSAGE,
+        count=visits,
+        hostname=socket.gethostname(),
+    )
+
+
+@app.route("/health")
+def health():
+    redis_ok = redis_client.ping()
+    return jsonify({"status": "ok", "redis": redis_ok, "host": socket.gethostname()})
+
+
+if __name__ == "__main__":
+    app.run(host="{{ flask_bind_host }}", port={{ flask_port }})

@@ -1,0 +1,27 @@
+---
+- name: Apply common baseline setup to all managed nodes
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - role: common
+      tags:
+        - common
+
+- name: Deploy and harden Redis database server
+  hosts: database
+  become: true
+  gather_facts: true
+  roles:
+    - role: database
+      tags:
+        - database
+
+- name: Deploy Flask application and Nginx reverse proxy
+  hosts: webserver
+  become: true
+  gather_facts: true
+  roles:
+    - role: webserver
+      tags:
+        - webserver

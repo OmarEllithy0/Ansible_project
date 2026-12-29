@@ -1,0 +1,84 @@
+---
+- name: Install Nginx and Python virtualenv prerequisites
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - python3-venv
+      - python3-pip
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create Flask application directory owned by app user
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0755"
+
+- name: Install Flask, Redis client, and Gunicorn in dedicated virtualenv
+  ansible.builtin.pip:
+    name:
+      - flask
+      - redis
+      - gunicorn
+    virtualenv: "{{ app_venv_dir }}"
+    virtualenv_command: python3 -m venv
+    state: present
+  become: true
+  become_user: "{{ app_user }}"
+
+- name: Deploy Flask application (app.py) from Jinja2 template
+  ansible.builtin.template:
+    src: app.py.j2
+    dest: "{{ app_dir }}/app.py"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0640"
+  notify: Restart Flask App
+  no_log: true
+
+- name: Deploy systemd service unit for Flask/Gunicorn
+  ansible.builtin.template:
+    src: flaskapp.service.j2
+    dest: "/etc/systemd/system/{{ app_service_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd and restart Flask App
+
+- name: Ensure Flask systemd service is enabled and started
+  ansible.builtin.systemd:
+    name: "{{ app_service_name }}"
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: Deploy Nginx reverse proxy configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "/etc/nginx/sites-available/{{ app_service_name }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload Nginx
+
+- name: Enable FlaskSible Nginx site
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ app_service_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ app_service_name }}"
+    state: link
+  notify: Reload Nginx
+
+- name: Disable default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Ensure Nginx service is enabled and started
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

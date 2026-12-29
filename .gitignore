@@ -1,0 +1,23 @@
+# Ansible
+*.retry
+.ansible/
+
+# SSH keys & secrets
+*.pem
+*.key
+*_id_rsa
+*_id_rsa.pub
+id_rsa
+id_rsa.pub
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
